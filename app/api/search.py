@@ -61,6 +61,24 @@ def search_candidates(
         )
 
 
+
+# =====================================================
+# Search History
+# =====================================================
+
+@router.get(
+
+    "/history",
+
+)
+
+def search_history():
+
+    return job_repository.get_all_jobs()
+
+
+
+
 # =====================================================
 # Get Search Results
 # =====================================================
@@ -143,16 +161,3 @@ def get_reasoning(
         )
 
 
-# =====================================================
-# Search History
-# =====================================================
-
-@router.get(
-
-    "/history",
-
-)
-
-def search_history():
-
-    return job_repository.get_all_jobs()

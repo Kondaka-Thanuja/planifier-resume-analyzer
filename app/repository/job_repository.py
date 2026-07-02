@@ -20,30 +20,27 @@ class JobRepository(BaseRepository):
     # =====================================================
 
     def create_job(
-
         self,
-
         job,
-
+        raw_job_description,
         embedding,
-
-        department: str,
-
-        designation: str,
-
-        search_period: str,
-
+        department,
+        designation,
+        search_period,
     ):
-
         document = {
 
-            "title": job.title,
+            "title": designation,
 
             "department": department,
 
             "designation": designation,
 
-            "job_description": job,
+            # Original JD entered by recruiter
+            "job_description": raw_job_description,
+
+            # Parsed JSON returned by Gemini
+            "parsed_job": job,
 
             "job_embedding": embedding,
 
@@ -132,36 +129,75 @@ class JobRepository(BaseRepository):
         )
 
     # =====================================================
-    # Get All Jobs
+    # Get Search History
     # =====================================================
 
-    def get_all_jobs(
+    def get_all_jobs(self):
+        jobs = self.collection.find(
 
-        self,
+            {},
 
-    ):
+            {
 
-        return list(
+                "_id": 1,
 
-            self.collection.find(
+                "designation": 1,
 
-                {},
+                "department": 1,
+
+                "created_at": 1,
+
+                "status": 1,
+
+                "search_result_count": 1,
+
+                "job_description": 1,
+
+            }
+
+        ).sort(
+
+            "created_at",
+
+            -1,
+
+        )
+
+        history = []
+
+        for job in jobs:
+
+            description = job.get("job_description", "")
+
+            job_summary = (
+                description[:120] + "..."
+                if len(description) > 120
+                else description
+            )
+
+            history.append(
 
                 {
 
-                    "_id": 0
+                    "job_id": str(job["_id"]),
+
+                    "designation": job.get("designation", ""),
+
+                    "department": job.get("department", ""),
+
+                    "job_summary": job_summary,
+
+                    "created_at": job.get("created_at"),
+
+                    "status": job.get("status", ""),
+
+                    "total_candidates": job.get("search_result_count", 0),
 
                 }
 
-            ).sort(
-
-                "created_at",
-
-                -1,
-
             )
 
-        )
+        return history
 
     # =====================================================
     # Delete Job

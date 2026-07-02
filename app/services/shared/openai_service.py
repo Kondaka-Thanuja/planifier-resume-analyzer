@@ -261,7 +261,6 @@ class OpenAIService:
         if start != -1 and end != -1:
             response = response[start:end+1]
 
-        return json.loads(response)
 
         try:
 

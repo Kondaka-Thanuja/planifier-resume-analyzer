@@ -105,7 +105,7 @@ class SearchService:
 
         )
     
-        # =====================================================
+   # =====================================================
     # Build Job Text
     # =====================================================
 
@@ -115,42 +115,47 @@ class SearchService:
 
         job,
 
+        department: str,
+
+        designation: str,
+
     ):
 
-            return f"""
+        return f"""
 
-    Title
+    Department
 
-    {job.get('title','')}
+    {department}
+
+    Designation
+
+    {designation}
 
     Experience
 
-    {job.get('experience','')}
+    {job.get('experience', '')}
 
     Education
 
-    {job.get('education','')}
+    {job.get('education', '')}
 
     Skills
 
-    {' '.join(job.get('skills',[]))}
+    {' '.join(job.get('skills', []))}
 
     Responsibilities
 
-    {' '.join(job.get('responsibilities',[]))}
+    {' '.join(job.get('responsibilities', []))}
 
     Qualifications
 
-    {' '.join(job.get('qualifications',[]))}
+    {' '.join(job.get('qualifications', []))}
 
     Nice To Have
 
-    {' '.join(job.get('nice_to_have',[]))}
+    {' '.join(job.get('nice_to_have', []))}
 
     """.strip()
-
-
-
 
         # =====================================================
     # Process Job
@@ -178,7 +183,9 @@ class SearchService:
 
         job_text = self.build_job_embedding_text(
 
-            job
+            job,
+            department,
+            designation,
 
         )
 
@@ -243,6 +250,8 @@ class SearchService:
         job_id = self.job_repository.create_job(
 
             job=job,
+
+            raw_job_description=raw_job_description,
 
             embedding=job_embedding,
 
@@ -400,6 +409,19 @@ class SearchService:
             "Running Cross Encoder Reranker..."
 
         )
+        if not candidates:
+            logger.info("No candidates found.")
+
+            self.job_repository.update_status(
+                job_id,
+                "COMPLETED",
+            )
+
+            return {
+                "job_id": job_id,
+                "total_candidates": 0,
+                "results": [],
+            }
 
         for candidate in candidates:
 
